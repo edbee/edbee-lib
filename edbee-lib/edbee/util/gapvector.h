@@ -421,7 +421,7 @@ public:
     /// Initializes the gapvector
     void init(const QString& data, size_t gapSize)
     {
-        delete items_;
+        delete[] items_;
         capacity_ = static_cast<size_t>(data.length()) + gapSize;
         items_ = new QChar[capacity_];
         memcpy(items_, data.constData(), sizeof(QChar) * static_cast<size_t>(data.length()));
