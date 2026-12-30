@@ -73,12 +73,11 @@ void TextDocument::giveLineData(size_t line, size_t field, TextLineData* dataIte
 /// Returns the line specific data at the given line
 /// @param line the line number to retrieve the line data for
 /// @param field the field to retrieve the data for
-/// @return TextLineData the associated line data
+/// @return TextLineData the associated line data, or nullptr if the line has none
 TextLineData* TextDocument::getLineData(size_t line, size_t field)
 {
-    size_t len = lineDataManager()->length();
-    // Q_ASSERT( len == lineCount() );  FIXME: disabled, issue with renderer retreiving linedata
-    Q_ASSERT(line < len);
+    // While an undo or redo is running the text can already have lines the line data list doesn't have yet
+    if (line >= lineDataManager()->length()) return nullptr;
     return lineDataManager()->get(line, field);
 }
 

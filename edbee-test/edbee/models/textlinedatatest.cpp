@@ -121,4 +121,37 @@ void TextLineDataTest::testSetTextLineDataIssue66()
     doc->setText("a");
 }
 
+
+/// Undo and redo can change the text before the line data, so textChanged listeners
+/// (like the renderer) can ask for the data of a line that has no entry yet
+void TextLineDataTest::testGetLineDataDuringUndoAndRedo()
+{
+    TextEditorWidget widget;
+    TextDocument* doc = widget.textDocument();
+    TextEditorController* controller = widget.controller();
+    TextLineDataManager* tdm = doc->lineDataManager();
+
+    bool lineWithoutEntrySeen = false;
+    connect(doc, &TextDocument::textChanged, this, [&]() {
+        size_t lastLine = doc->lineCount() - 1;
+        if (lastLine >= tdm->length()) { lineWithoutEntrySeen = true; }
+        testTrue(doc->getLineData(lastLine, LineAppendTextLayoutFormatListField) == nullptr);
+    });
+
+    doc->setText("a");
+    controller->replace(0, 1, "a\nb\nc", 0);
+    controller->undo();
+    testEqual(doc->text(), "a");
+    controller->redo();
+    testEqual(doc->text(), "a\nb\nc");
+    testEqual(filledTestString(*tdm), "---");
+
+    controller->replace(0, 5, "a", 0);
+    controller->undo();
+    testEqual(doc->text(), "a\nb\nc");
+    testEqual(filledTestString(*tdm), "---");
+
+    testTrue(lineWithoutEntrySeen);
+}
+
 } // edbee

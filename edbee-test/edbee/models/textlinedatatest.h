@@ -15,6 +15,7 @@ private slots:
 
     void testLineDataManager();
     void testSetTextLineDataIssue66();
+    void testGetLineDataDuringUndoAndRedo();
 };
 
 } // edbee
