@@ -76,7 +76,8 @@ void TextDocument::giveLineData(size_t line, size_t field, TextLineData* dataIte
 /// @return TextLineData the associated line data, or nullptr if the line has none
 TextLineData* TextDocument::getLineData(size_t line, size_t field)
 {
-    // While an undo or redo is running the text can already have lines the line data list doesn't have yet
+    // Undo and redo change the text and the line data list one after the other,
+    // so in between the text can have more lines than the list
     if (line >= lineDataManager()->length()) return nullptr;
     return lineDataManager()->get(line, field);
 }

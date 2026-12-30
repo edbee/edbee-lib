@@ -1,6 +1,6 @@
 # Changelog
 
-- (2026-12-30) Fix crash on undo/redo that brings back more lines than the document has (@vadi2)
+- (2026-12-30) Fix crash on undo/redo of changes that add or remove lines (@vadi2)
 - (2026-09-30) #180, Fix assert when tabbing at the very first offset of a document (@MorquinDevlar)
 
 - (2026-04-14) #177, Fix strange mouse behavior caused by rawLineIndexForYpos returning std::npos with negative y positions. (@distractor)
