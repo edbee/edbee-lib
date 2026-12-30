@@ -121,4 +121,53 @@ void TextLineDataTest::testSetTextLineDataIssue66()
     doc->setText("a");
 }
 
+
+/// Undo and redo change the text and the line data one after the other, so textChanged listeners
+/// (like the renderer) can ask for the data of a line that has no entry
+void TextLineDataTest::testGetLineDataDuringUndoAndRedo()
+{
+    TextEditorWidget widget;
+    TextDocument* doc = widget.textDocument();
+    TextEditorController* controller = widget.controller();
+    TextLineDataManager* tdm = doc->lineDataManager();
+
+    bool lineWithoutEntrySeen = false;
+    connect(doc, &TextDocument::textChanged, this, [&]() {
+        size_t lastLine = doc->lineCount() - 1;
+        if (lastLine >= tdm->length()) { lineWithoutEntrySeen = true; }
+        testTrue(doc->getLineData(lastLine, LineAppendTextLayoutFormatListField) == nullptr);
+    });
+
+    // redo of an edit that adds lines
+    doc->setText("a");
+    controller->replace(0, 1, "a\nb\nc", 0);
+    controller->undo();
+    testEqual(doc->text(), "a");
+    lineWithoutEntrySeen = false;
+    controller->redo();
+    testTrue(lineWithoutEntrySeen);
+    testEqual(doc->text(), "a\nb\nc");
+    testEqual(filledTestString(*tdm), "---");
+
+    // undo of a setText that removed lines
+    doc->setText("a");
+    lineWithoutEntrySeen = false;
+    controller->undo();
+    testTrue(lineWithoutEntrySeen);
+    testEqual(doc->text(), "a\nb\nc");
+    testEqual(filledTestString(*tdm), "---");
+
+    // undo of a newline typed at two carets
+    doc->setText("abcdef");
+    controller->moveCaretToOffset(1, false);
+    controller->addCaretAtOffset(4);
+    controller->replaceSelection("\n");
+    testEqual(filledTestString(*tdm), "---");
+    lineWithoutEntrySeen = false;
+    controller->undo();
+    testTrue(lineWithoutEntrySeen);
+    testEqual(doc->text(), "abcdef");
+    testEqual(filledTestString(*tdm), "-");
+}
+
 } // edbee
